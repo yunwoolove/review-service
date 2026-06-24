@@ -16,7 +16,7 @@
     * 카테고리
 
 ### DB 설계
-* users
-* category
-* review
-* comment
+* users - 회원가입한 데이터가 저장되는 DB
+* category - 웹툰 , 음악 , 드라마 등 카테고리가 저장되는 DB
+* review - 작성한 리뷰들을 저장하는 DB
+* comment - 리뷰에 있는 댓글들을 저장하는 DB
