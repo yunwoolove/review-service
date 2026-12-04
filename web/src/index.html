@@ -2,16 +2,17 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>리뷰 사이트</title>
+  <title>너와 나의 memories</title>
   <style>
     body {
-      font-family: Arial, sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
       background: #f5f5f5;
+      transition: background-color 0.3s, color 0.3s;
     }
-    h1 { text-align: center; color: #333; }
+    h1 { text-align: center; color: #333; transition: color 0.3s; }
     .page { display: none; }
     .page.active { display: block; }
 
@@ -21,6 +22,7 @@
       border-radius: 8px;
       padding: 20px;
       margin-bottom: 16px;
+      transition: background-color 0.3s, border-color 0.3s, color 0.3s;
     }
     input, textarea, select {
       width: 100%;
@@ -30,6 +32,7 @@
       border-radius: 4px;
       box-sizing: border-box;
       font-size: 14px;
+      transition: background-color 0.3s, border-color 0.3s, color 0.3s;
     }
     button {
       padding: 8px 16px;
@@ -51,11 +54,12 @@
       padding: 16px;
       margin-bottom: 12px;
       cursor: pointer;
+      transition: background-color 0.3s, border-color 0.3s;
     }
     .review-card:hover { border-color: #4a90e2; }
-    .review-card h3 { margin: 0 0 6px; }
-    .meta { font-size: 13px; color: #777; margin-bottom: 6px; }
-    .preview { font-size: 14px; color: #555; }
+    .review-card h3 { margin: 0 0 6px; transition: color 0.3s; }
+    .meta { font-size: 13px; color: #777; margin-bottom: 6px; transition: color 0.3s; }
+    .preview { font-size: 14px; color: #555; transition: color 0.3s; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -76,18 +80,79 @@
       margin-bottom: 20px;
       align-items: center;
     }
+
+    .theme-toggle-btn {
+      background: #333;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+      transition: background-color 0.3s, transform 0.2s;
+    }
+    .theme-toggle-btn:hover {
+      transform: scale(1.05);
+    }
+
+    body.dark-mode {
+      background: #121212;
+      color: #e0e0e0;
+    }
+    body.dark-mode h1 {
+      color: #ffffff;
+    }
+    body.dark-mode .box, 
+    body.dark-mode .review-card {
+      background: #1e1e1e;
+      border-color: #333;
+    }
+    body.dark-mode input, 
+    body.dark-mode textarea, 
+    body.dark-mode select {
+      background: #2d2d2d;
+      border-color: #444;
+      color: #ffffff;
+    }
+    body.dark-mode .review-card h3 {
+      color: #ffffff;
+    }
+    body.dark-mode .meta {
+      color: #aaa;
+    }
+    body.dark-mode .preview {
+      color: #ccc;
+    }
+    body.dark-mode #d-writing {
+      color: #ddd !important;
+    }
+    body.dark-mode #nav-user {
+      color: #ccc !important;
+    }
+    body.dark-mode .comment {
+      border-top-color: #333;
+    }
+    body.dark-mode .theme-toggle-btn {
+      background: #f5f5f5;
+      color: #333;
+    }
   </style>
 </head>
 <body>
 
-<!-- 로그인 페이지 -->
 <div class="page active" id="page-login">
-  <h1>리뷰 사이트</h1>
+  <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+    <button class="theme-toggle-btn" onclick="toggleDarkMode()">다크 모드</button>
+  </div>
+  <h1>review site</h1>
   <div class="box" style="max-width:360px; margin:0 auto;">
     <h3 id="auth-title">로그인</h3>
-    <div id="signup-only" style="display:none">
-      <!-- 회원가입은 이름만 있으면 됨 (users 테이블: name, password) -->
-    </div>
+    <div id="signup-only" style="display:none"></div>
     <label>이름</label>
     <input type="text" id="auth-name" placeholder="이름">
     <label>비밀번호</label>
@@ -99,11 +164,11 @@
   </div>
 </div>
 
-<!-- 메인 페이지 -->
 <div class="page" id="page-main">
   <nav>
     <strong style="font-size:18px;">리뷰 사이트</strong>
     <span style="flex:1"></span>
+    <button class="theme-toggle-btn" id="main-toggle-btn" onclick="toggleDarkMode()">다크 모드</button>
     <span id="nav-user" style="font-size:13px; color:#555;"></span>
     <button onclick="goWrite()">+ 리뷰 작성</button>
     <button class="gray" onclick="doLogout()">로그아웃</button>
@@ -118,11 +183,12 @@
   <div id="review-list"></div>
 </div>
 
-<!-- 리뷰 작성 페이지 -->
 <div class="page" id="page-write">
   <nav>
     <button class="gray" onclick="showPage('main')">← 뒤로</button>
     <strong>리뷰 작성</strong>
+    <span style="flex:1"></span>
+    <button class="theme-toggle-btn" onclick="toggleDarkMode()">다크 모드</button>
   </nav>
   <div class="box">
     <label>카테고리</label>
@@ -150,10 +216,11 @@
   </div>
 </div>
 
-<!-- 리뷰 상세 페이지 -->
 <div class="page" id="page-detail">
   <nav>
     <button class="gray" onclick="showPage('main')">← 뒤로</button>
+    <span style="flex:1"></span>
+    <button class="theme-toggle-btn" onclick="toggleDarkMode()">다크 모드</button>
   </nav>
   <div class="box">
     <span class="badge" id="d-cat"></span>
@@ -178,19 +245,26 @@
 </div>
 
 <script>
-const API = 'http://localhost:5001';  // Flask 주소
+const API = 'http://localhost:5001';
 let isSignup = false;
 let currentReviewId = null;
 let categories = [];
 
-// ── 페이지 전환 ──
+function toggleDarkMode() {
+  const body = document.body;
+  body.classList.toggle('dark-mode');
+  const isDark = body.classList.contains('dark-mode');
+  document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+    btn.innerHTML = isDark ? '라이트 모드' : '다크 모드';
+  });
+}
+
 function showPage(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   if (name === 'main') loadReviews();
 }
 
-// ── 로그인/회원가입 ──
 function toggleAuthMode() {
   isSignup = !isSignup;
   document.getElementById('auth-title').textContent = isSignup ? '회원가입' : '로그인';
@@ -225,25 +299,21 @@ async function doLogout() {
   showPage('login');
 }
 
-// ── 카테고리 ──
 async function loadCategories() {
   const res = await fetch(API + '/categories', { credentials: 'include' });
   categories = await res.json();
 
-  // 필터 버튼
   const catBtns = document.getElementById('cat-buttons');
   catBtns.innerHTML = categories.map(c =>
     `<button class="gray" onclick="loadReviews(${c.id})">${c.name}</button>`
   ).join(' ');
 
-  // 작성 폼 select
   const select = document.getElementById('w-cat');
   select.innerHTML = categories.map(c =>
     `<option value="${c.id}">${c.name}</option>`
   ).join('');
 }
 
-// ── 리뷰 목록 ──
 async function loadReviews(cateId) {
   const url = cateId ? `/reviews?cate_id=${cateId}` : '/reviews';
   const res = await fetch(API + url, { credentials: 'include' });
@@ -266,7 +336,6 @@ async function loadReviews(cateId) {
   `).join('');
 }
 
-// ── 리뷰 작성 ──
 function goWrite() {
   document.getElementById('write-msg').textContent = '';
   showPage('write');
@@ -293,7 +362,6 @@ async function submitReview() {
   });
   const data = await res.json();
   if (data.ok) {
-    // 입력값 초기화
     document.getElementById('w-title').value = '';
     document.getElementById('w-writing').value = '';
     document.getElementById('w-picture').value = '';
@@ -305,11 +373,9 @@ async function submitReview() {
   }
 }
 
-// ── 리뷰 상세 ──
 async function openReview(id) {
   currentReviewId = id;
 
-  // 리뷰 목록에서 해당 리뷰 찾기
   const res = await fetch(API + '/reviews', { credentials: 'include' });
   const reviews = await res.json();
   const r = reviews.find(rv => rv.id === id);
@@ -334,7 +400,13 @@ async function openReview(id) {
   showPage('detail');
 }
 
-// ── 댓글 ──
+// 이름 마스킹 (1/3만 표시, 나머지 ○)
+function maskName(name) {
+  if (!name) return '익명';
+  const showLen = Math.ceil(name.length / 3);
+  return name.slice(0, showLen) + '○'.repeat(name.length - showLen);
+}
+
 async function loadComments() {
   const res = await fetch(API + `/reviews/${currentReviewId}/comments`, { credentials: 'include' });
   const comments = await res.json();
@@ -343,7 +415,9 @@ async function loadComments() {
   document.getElementById('comment-list').innerHTML = comments.length
     ? comments.map(c => `
         <div class="comment">
-          <div style="font-size:12px; color:#aaa;">${c.date}</div>
+          <div style="font-size:12px; color:#aaa;">
+            <strong>${maskName(c.user_name)}</strong> · ${c.date}
+          </div>
           <div>${c.comment}</div>
         </div>
       `).join('')
